@@ -48,45 +48,35 @@ export default function Welcome() {
             transition={{ delay: 0.4 }}
             className="text-2xl font-bold tracking-tight"
           >
-            IRONLOG
+            <Link to="/">IRONLOG</Link>
           </motion.span>
 
           <div className="flex items-center gap-6">
-            {/* Theme Toggle with Lucide Icons (minimal, not flashy) */}
-            {/* Theme Toggle with Lucide Icons (wider, cleaner) */}
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className={`relative w-[52px] h-6 flex items-center rounded-full cursor-pointer transition-all duration-300 ${
+              className={`relative w-[56px] h-7 flex items-center rounded-full cursor-pointer transition-all duration-300 ${
                 isDark ? "bg-gray-700" : "bg-gray-300"
               }`}
             >
-              <motion.div
-                layout
-                transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                className={`absolute w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-300 ${
-                  isDark ? "translate-x-[29px]" : "translate-x-[2px]"
-                }`}
-              />
-              {/* Sun (left) */}
-              <div className="absolute left-[5px] flex items-center justify-center pointer-events-none">
-                <Sun
-                  size={13}
-                  className={`text-gray-600 ${
-                    isDark ? "opacity-40" : "opacity-100"
-                  } transition-opacity`}
-                />
-              </div>
-              {/* Moon (right) */}
-              <div className="absolute right-[4px] flex items-center justify-center pointer-events-none">
-                <Moon
-                  size={13}
-                  className={`text-gray-300 ${
-                    isDark ? "opacity-100" : "opacity-40"
-                  } transition-opacity`}
-                />
-              </div>
-</button>
+              {/* Static icon on the left. In dark mode static icon is dark, knob icon is white. */}
+              {/* Knob with contrasting inner icon and matching background */}
+                      {/* Knob with contrasting inner icon. Knob background changes so inner icon contrasts. */}
+                      <motion.div
+                        animate={{ x: isDark ? 31 : 2 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                        className={`absolute w-6 h-6 rounded-full shadow-md flex items-center justify-center ${
+                          isDark ? "bg-gray-800" : "bg-white"
+                        }`}
+                      >
+                        {isDark ? (
+                          <Moon size={12} className="text-white" />
+                        ) : (
+                          <Sun size={12} className="text-black" />
+                        )}
+                      </motion.div>
+            </button>
+
             <div className="flex gap-4 ml-4">
               <Link to="/login">
                 <motion.button
@@ -244,7 +234,9 @@ export default function Welcome() {
         className="bg-white dark:bg-gray-900 py-12 border-t border-gray-200 dark:border-gray-800 transition-colors"
       >
         <div className="container mx-auto px-4 text-center">
-          <div className="text-xl font-normal mb-8">IRONLOG</div>
+          <div className="text-xl font-normal mb-8">
+            <Link to="/" className="hover:underline">IRONLOG</Link>
+          </div>
           <div className="flex justify-center gap-8 mb-8">
             {[faFacebook, faTwitter, faInstagram, faYoutube].map((icon, i) => (
               <a

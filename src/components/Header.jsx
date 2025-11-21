@@ -49,11 +49,8 @@ export default function Header() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div className="flex justify-between items-center">
-          {/* ✅ Logo (redirects to dashboard) */}
-          <Link
-            to="/dashboard"
-            className="flex items-center space-x-2 cursor-pointer"
-          >
+          {/* ✅ Logo (redirects to home) */}
+          <Link to="/" className="flex items-center space-x-2 cursor-pointer">
             <div className="w-10 h-10 bg-black dark:bg-gray-200 rounded-lg flex items-center justify-center transition-colors duration-300">
               <span className="text-white dark:text-black font-bold text-lg">
                 IL
@@ -83,35 +80,24 @@ export default function Header() {
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className={`relative w-[52px] h-6 flex items-center rounded-full cursor-pointer transition-all duration-300 ${
+              className={`relative w-[56px] h-7 flex items-center rounded-full cursor-pointer transition-all duration-300 ${
                 isDark ? "bg-gray-700" : "bg-gray-300"
               }`}
             >
+              {/* Knob with contrasting inner icon. Knob background changes so inner icon contrasts. */}
               <motion.div
-                layout
+                animate={{ x: isDark ? 31 : 2 }}
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                className={`absolute w-5 h-5 rounded-full bg-white shadow-md transform transition-transform duration-300 ${
-                  isDark ? "translate-x-[29px]" : "translate-x-[2px]"
+                className={`absolute w-6 h-6 rounded-full shadow-md flex items-center justify-center ${
+                  isDark ? "bg-gray-900" : "bg-white"
                 }`}
-              />
-              {/* Sun (left) */}
-              <div className="absolute left-[5px] flex items-center justify-center pointer-events-none">
-                <Sun
-                  size={13}
-                  className={`text-gray-600 ${
-                    isDark ? "opacity-40" : "opacity-100"
-                  } transition-opacity`}
-                />
-              </div>
-              {/* Moon (right) */}
-              <div className="absolute right-[4px] flex items-center justify-center pointer-events-none">
-                <Moon
-                  size={13}
-                  className={`text-gray-300 ${
-                    isDark ? "opacity-100" : "opacity-40"
-                  } transition-opacity`}
-                />
-              </div>
+              >
+                {isDark ? (
+                  <Moon size={12} className="text-white" />
+                ) : (
+                  <Sun size={12} className="text-black" />
+                )}
+              </motion.div>
             </button>
 
             {/* Desktop User Menu */}

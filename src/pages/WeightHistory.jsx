@@ -43,7 +43,17 @@ export default function WeightHistory() {
     const date = confirmModal.entryDate;
     setDeleting(true);
     try {
-      const dateStr = new Date(date).toISOString().slice(0, 10);
+      // Ensure we compute the date in India timezone so the backend deletes the correct day
+      const d = new Date(date);
+      const [day, month, year] = d
+        .toLocaleString("en-GB", {
+          timeZone: "Asia/Kolkata",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        })
+        .split("/");
+      const dateStr = `${year}-${month}-${day}`; // YYYY-MM-DD
       const res = await fetch(
         `${import.meta.env.VITE_API_URL || "/api"}/weight/${dateStr}`,
         { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
@@ -94,8 +104,27 @@ export default function WeightHistory() {
                 >
                   <div>
                     <div className="font-medium">
-                      {new Date(e.date).toLocaleDateString()}{" "}
-                      {new Date(e.date).toLocaleTimeString()}
+                      {(() => {
+                        try {
+                          // The backend stores `date` as UTC-midnight for the day key,
+                          // so displaying that directly shows 05:30 AM in IST.
+                          // Prefer the precise timestamp fields `updatedAt` or `createdAt`
+                          // which reflect when the weight was actually saved.
+                          const ts = e.updatedAt || e.createdAt || e.date;
+                          return new Date(ts).toLocaleString("en-US", {
+                            timeZone: "Asia/Kolkata",
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                            hour12: true,
+                          });
+                        } catch (err) {
+                          return new Date(e.date).toLocaleString();
+                        }
+                      })()}
                     </div>
                     <div className="text-sm text-gray-600 dark:text-gray-400">
                       {e.weight} kg

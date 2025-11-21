@@ -17,16 +17,12 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
           <div>
-            <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 bg-black dark:bg-white rounded-lg flex items-center justify-center transition-colors duration-300">
-                <span className="text-white dark:text-black font-bold text-lg">
-                  IL
-                </span>
-              </div>
-              <span className="text-xl font-bold text-black dark:text-white transition-colors duration-300">
-                IRONLOG
-              </span>
-            </div>
+              <Link to="/" className="flex items-center space-x-2 mb-4 cursor-pointer">
+                <div className="w-10 h-10 bg-black dark:bg-white rounded-lg flex items-center justify-center transition-colors duration-300">
+                  <span className="text-white dark:text-black font-bold text-lg">IL</span>
+                </div>
+                <span className="text-xl font-bold text-black dark:text-white transition-colors duration-300">IRONLOG</span>
+              </Link>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               Track your fitness journey with precision and consistency.
             </p>

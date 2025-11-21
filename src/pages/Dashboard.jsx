@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import AppModal from "../components/AppModal";
 import WeightModal from "../components/WeightModal";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import ErrorBoundary from "../components/ErrorBoundary";
 import { PlusSquare, Calendar, BarChart3 } from "lucide-react";
 import {
   LineChart,
@@ -55,6 +56,7 @@ export default function Dashboard() {
   const [prDrillItems, setPrDrillItems] = useState([]);
   const [prDrillLoading, setPrDrillLoading] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const [undoToastOpen, setUndoToastOpen] = useState(false);
   const [justCompletedId, setJustCompletedId] = useState(null);
   const [justCompletedName, setJustCompletedName] = useState("");
@@ -330,7 +332,17 @@ useEffect(() => {
       );
       if (res.ok) {
         setWeightModalOpen(false);
-        await fetchWeightData();
+        // Close modal, refresh weight history and dashboard data,
+        // and update the profile weight so the stats reflect the new value immediately.
+        setWeightModalOpen(false);
+        // Update local profile weight optimistically
+        try {
+          setProfile((prev) => ({ ...(prev || {}), weight }));
+        } catch (e) {
+          // ignore if setProfile not available
+        }
+        // Refresh weight history and other dashboard pieces
+        await Promise.allSettled([fetchWeightData(), fetchTodayWorkout(), fetchWorkouts()]);
       }
     } catch (err) {
       console.error("Submit weight error:", err);
@@ -389,6 +401,18 @@ useEffect(() => {
       if (res.status === 404) setWeightModalOpen(true);
     } catch (err) {
       console.error("Check weight error:", err);
+    }
+  };
+
+  // Close weight modal and refresh dashboard data safely
+  const handleWeightModalClose = async () => {
+    try {
+      setWeightModalOpen(false);
+      // Refresh dashboard data so the UI doesn't stay blank
+      await Promise.allSettled([fetchWeightData(), fetchTodayWorkout(), fetchWorkouts()]);
+    } catch (e) {
+      console.error("Error closing weight modal:", e);
+      setWeightModalOpen(false);
     }
   };
 
@@ -458,96 +482,98 @@ useEffect(() => {
         <Header />
 
         <main className="flex-grow px-8 py-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="space-y-8"
-          >
-            {/* Stats Section */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-              {stats.map((stat, idx) => (
-                <motion.div
-                  key={idx}
-                  whileHover={{ scale: 1.05 }}
-                  className={`bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-100 dark:border-gray-700 text-center ${
-                    stat.title === "Personal Records" ? "cursor-pointer" : ""
-                  }`}
-                  onClick={() => {
-                    if (stat.title === "Personal Records")
-                      setPrModalOpen(true);
-                  }}
-                  role={
-                    stat.title === "Personal Records" ? "button" : undefined
-                  }
-                >
-                  <h3 className="text-gray-500 dark:text-gray-400 text-sm mb-1">
-                    {stat.title}
-                  </h3>
-                  <p className="text-2xl font-semibold">{stat.value}</p>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Progress Overview Chart */}
+          <ErrorBoundary>
             <motion.div
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 w-full"
+              transition={{ duration: 0.6 }}
+              className="space-y-8"
             >
-              <div className="flex justify-between items-center mb-3">
-                <h2 className="text-xl font-semibold">Progress Overview</h2>
-                <Link
-                  to="/weight-history"
-                  className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                >
-                  Weight History
-                </Link>
+              {/* Stats Section */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                {stats.map((stat, idx) => (
+                  <motion.div
+                    key={idx}
+                    whileHover={{ scale: 1.05 }}
+                    className={`bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 border border-gray-100 dark:border-gray-700 text-center ${
+                      stat.title === "Personal Records" ? "cursor-pointer" : ""
+                    }`}
+                    onClick={() => {
+                      if (stat.title === "Personal Records")
+                        setPrModalOpen(true);
+                    }}
+                    role={
+                      stat.title === "Personal Records" ? "button" : undefined
+                    }
+                  >
+                    <h3 className="text-gray-500 dark:text-gray-400 text-sm mb-1">
+                      {stat.title}
+                    </h3>
+                    <p className="text-2xl font-semibold">{stat.value}</p>
+                  </motion.div>
+                ))}
               </div>
-              {progressData.length > 0 ? (
-                <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={progressData}>
-                    <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.2} />
-                    <XAxis dataKey="dateLabel" />
-                    <YAxis />
-                    <Tooltip
-                      labelFormatter={(label) => ` ${label}`}
-                      contentStyle={{
-                        backgroundColor: isDark ? "#1f2937" : "#ffffff",
-                        borderColor: isDark ? "#374151" : "#e5e7eb",
-                        color: isDark ? "#f9fafb" : "#111827",
-                        borderRadius: "8px",
-                      }}
-                      itemStyle={{
-                        color: isDark ? "#f3f4f6" : "#111827",
-                      }}
-                      labelStyle={{
-                        color: isDark ? "#d1d5db" : "#374151",
-                      }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="weight"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                      dot={{ r: 4 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
-                  No weight data yet. Add your weight to see the chart.
+
+              {/* Progress Overview Chart */}
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 w-full"
+              >
+                <div className="flex justify-between items-center mb-3">
+                  <h2 className="text-xl font-semibold">Progress Overview</h2>
+                  <Link
+                    to="/weight-history"
+                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  >
+                    Weight History
+                  </Link>
                 </div>
-              )}
+                {progressData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={progressData}>
+                      <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.2} />
+                      <XAxis dataKey="dateLabel" />
+                      <YAxis />
+                      <Tooltip
+                        labelFormatter={(label) => ` ${label}`}
+                        contentStyle={{
+                          backgroundColor: isDark ? "#1f2937" : "#ffffff",
+                          borderColor: isDark ? "#374151" : "#e5e7eb",
+                          color: isDark ? "#f9fafb" : "#111827",
+                          borderRadius: "8px",
+                        }}
+                        itemStyle={{
+                          color: isDark ? "#f3f4f6" : "#111827",
+                        }}
+                        labelStyle={{
+                          color: isDark ? "#d1d5db" : "#374151",
+                        }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="weight"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        dot={{ r: 4 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-64 flex items-center justify-center text-gray-500 dark:text-gray-400">
+                    No weight data yet. Add your weight to see the chart.
+                  </div>
+                )}
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </ErrorBoundary>
 
           {/* Modals */}
           <WeightModal
             open={weightModalOpen}
             onSubmit={handleWeightSubmit}
-            onClose={() => setWeightModalOpen(false)}
+            onClose={handleWeightModalClose}
           />
         </main>
 

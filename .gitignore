@@ -45,3 +45,12 @@ amplifytools.xcconfig
 **.sample
 # aws-exports.js is needed for production builds
 #amplify-do-not-edit-end
+
+# Local env files (sensitive) - ensure backend envs are never committed
+amplify/backend/.env
+amplify/backend/.env.local
+.env
+.env.*
+.env.local
+.env.production
+.env.test

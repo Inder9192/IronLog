@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Signup() {
@@ -162,13 +162,13 @@ export default function Signup() {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="text-4xl md:text-5xl font-normal mb-4"
         >
-          IRONLOG
+          <Link to="/" className="hover:underline">IRONLOG</Link>
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className="text-gray-600 text-lg text-center max-w-sm"
+          className="text-gray-800 dark:text-gray-400 text-lg text-center max-w-sm"
         >
           Track. Train. Transform.  
           Join the Ironlog community and take control of your fitness journey.
@@ -183,8 +183,8 @@ export default function Signup() {
         className="flex-1 flex justify-center items-center p-10"
       >
         <motion.div
-          className={`w-full max-w-md bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm p-8 transition-all duration-300 ${
-            loading || statusType === "loading" ? "opacity-70" : "opacity-100"
+          className={`relative w-full max-w-md bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm p-8 transition-all duration-300 ${
+            loading || statusType === "loading" ? "opacity-90" : "opacity-100"
           }`}
         >
           {step === "signup" ? (
@@ -196,7 +196,7 @@ export default function Signup() {
               <form className="space-y-6" onSubmit={handleSignup}>
                 {/* Email */}
                 <div>
-                  <label className="block text-sm text-gray-600 mb-2">
+                  <label className="block text-sm text-gray-700 dark:text-gray-400 mb-2">
                     Email
                   </label>
                   <input
@@ -205,24 +205,24 @@ export default function Signup() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email"
                     required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-black focus:outline-none transition dark:bg-gray-800 dark:border-gray-700 dark:focus:ring-gray-400 dark:text-gray-100"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg placeholder-gray-400 dark:placeholder-gray-400 focus:ring-1 focus:ring-black focus:outline-none transition dark:bg-gray-800 dark:border-gray-700 dark:focus:ring-gray-400 dark:text-gray-100"
 
                   />
                 </div>
 
                 {/* Password */}
                 <div>
-                  <label className="block text-sm text-gray-600 mb-2">
+                  <label className="block text-sm text-gray-700 dark:text-gray-400 mb-2">
                     Password
                   </label>
                   <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-black focus:outline-none transition"
-                  />
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      required
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg placeholder-gray-400 dark:placeholder-gray-400 focus:ring-1 focus:ring-black focus:outline-none transition dark:bg-gray-800 dark:border-gray-700 dark:focus:ring-gray-400 dark:text-gray-100"
+                    />
                   {passwordError && (
                     <p className="text-xs text-red-600 mt-1">
                       {passwordError}
@@ -232,7 +232,7 @@ export default function Signup() {
 
                 {/* Confirm Password */}
                 <div>
-                  <label className="block text-sm text-gray-600 mb-2">
+                  <label className="block text-sm text-gray-700 dark:text-gray-400 mb-2">
                     Confirm Password
                   </label>
                   <input
@@ -241,7 +241,7 @@ export default function Signup() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter your password"
                     required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-black focus:outline-none transition"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg placeholder-gray-400 dark:placeholder-gray-400 focus:ring-1 focus:ring-black focus:outline-none transition dark:bg-gray-800 dark:border-gray-700 dark:focus:ring-gray-400 dark:text-gray-100"
                   />
                   {confirmPassword && (
                     <p className={`text-xs mt-1 ${passwordsMatch ? "text-green-600" : "text-red-600"}`}>
@@ -260,7 +260,7 @@ export default function Signup() {
                   whileTap={{ scale: 0.97 }}
                   type="submit"
                   disabled={loading}
-                  className="w-full py-2.5 border border-black hover:bg-black hover:text-white rounded-lg transition-all duration-300"
+                  className="w-full py-2.5 bg-black hover:bg-gray-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors duration-300"
                 >
                   {loading && statusType === "loading" ? "Creating Account..." : "Sign Up"}
                 </motion.button>
@@ -288,14 +288,20 @@ export default function Signup() {
                 )}
               </AnimatePresence>
 
-              <p className="text-sm text-center mt-6 text-gray-600">
+              {/* Subtle loading overlay shown while signup is in progress */}
+              {(loading || statusType === "loading") && (
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-transparent">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="w-8 h-8 border-4 border-gray-200 border-t-indigo-600 rounded-full animate-spin" aria-hidden="true" />
+                  </div>
+                </div>
+              )}
+
+              <p className="text-sm text-center mt-6 text-gray-800 dark:text-gray-400">
                 Already have an account?{" "}
-                <a
-                  href="/login"
-                  className="text-black hover:underline font-medium"
-                >
+                <Link to="/login" className="hover:underline font-medium">
                   Sign in
-                </a>
+                </Link>
               </p>
             </>
           ) : (
@@ -307,7 +313,7 @@ export default function Signup() {
 
               <form onSubmit={handleConfirm} className="mt-6 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-600">
+                  <label className="block text-sm font-medium text-gray-400 dark:text-gray-400">
                     Verification Code
                   </label>
                   <input
@@ -315,7 +321,7 @@ export default function Signup() {
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
                     placeholder="Enter the code sent to your email"
-                    className="w-full px-4 py-2 mt-1 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+                    className="w-full px-4 py-2 mt-1 border rounded-lg placeholder-gray-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-black"
                     required
                   />
                 </div>
@@ -323,7 +329,7 @@ export default function Signup() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-2 font-semibold text-white bg-black rounded-lg hover:bg-gray-800 transition"
+                  className="w-full py-2 font-semibold text-white bg-black dark:bg-indigo-600 dark:hover:bg-indigo-700 rounded-lg hover:bg-gray-800 transition"
                 >
                   {loading && statusType === "loading" ? "Verifying..." : "Confirm Account"}
                 </button>
@@ -352,7 +358,7 @@ export default function Signup() {
 
               <button
                 onClick={handleResend}
-                className="w-full mt-4 text-sm text-gray-600 hover:underline"
+                className="w-full mt-4 text-sm text-gray-400 dark:text-gray-400 hover:underline"
               >
                 Resend Code
               </button>

@@ -111,23 +111,22 @@ export default function Login() {
 
   // ✅ Status message box
   const StatusBox = () =>
-    status && (
+    // Only show the status box for errors and password changes.
+    // We intentionally do NOT show an inline "Login successful" message —
+    // the UI will instead fade/blur while redirecting.
+    status && status !== "success" && (
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.3 }}
         className={`mt-6 text-center text-sm font-medium ${
-          status === "success" || status === "passwordChanged"
+          status === "passwordChanged"
             ? "text-green-600 bg-green-50 dark:text-green-400 dark:bg-green-900/20 border border-green-200 dark:border-green-700 py-2 rounded-lg"
             : "text-red-600 bg-red-50 dark:text-red-400 dark:bg-red-900/20 border border-red-200 dark:border-red-700 py-2 rounded-lg"
         } transition-colors duration-300`}
       >
-        {status === "success"
-          ? "Login successful!"
-          : status === "passwordChanged"
-          ? "Password successfully changed!"
-          : status}
+        {status === "passwordChanged" ? "Password successfully changed!" : status}
       </motion.div>
     );
 
@@ -146,13 +145,13 @@ export default function Login() {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="text-4xl md:text-5xl font-normal mb-4"
         >
-          IRONLOG
+          <Link to="/" className="hover:underline">IRONLOG</Link>
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className="text-gray-600 dark:text-gray-400 text-lg text-center max-w-sm transition-colors duration-300"
+          className="text-gray-800 dark:text-gray-400 text-lg text-center max-w-sm transition-colors duration-300"
         >
           Track. Train. Transform.
           <br />
@@ -169,7 +168,9 @@ export default function Login() {
         transition={{ duration: 0.8 }}
         className="flex-1 flex justify-center items-center p-10"
       >
-        <div className="w-full max-w-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm p-8 transition-colors duration-300">
+        <div className={`relative w-full max-w-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm p-8 transition-all duration-300 ${
+            status === "success" ? "opacity-90" : ""
+          }`}>
           <AnimatePresence mode="wait">
             {/* LOGIN FORM */}
             {step === "login" && (
@@ -187,7 +188,7 @@ export default function Login() {
                 <form className="space-y-6" onSubmit={handleLogin}>
                   {/* Email */}
                   <div>
-                    <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    <label className="block text-sm text-gray-700 dark:text-gray-400 mb-2">
                       Email
                     </label>
                     <input
@@ -196,13 +197,13 @@ export default function Login() {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your email"
                       required
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-none transition-colors duration-300"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-lg placeholder-gray-400 dark:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition-colors duration-300"
                     />
                   </div>
 
                   {/* Password */}
                   <div>
-                    <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    <label className="block text-sm text-gray-700 dark:text-gray-400 mb-2">
                       Password
                     </label>
                     <input
@@ -211,7 +212,7 @@ export default function Login() {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
                       required
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-none transition-colors duration-300"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 rounded-lg placeholder-gray-400 dark:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition-colors duration-300"
                     />
                   </div>
 
@@ -219,7 +220,7 @@ export default function Login() {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.97 }}
                     type="submit"
-                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors duration-300"
+                    className="w-full py-2.5 bg-black hover:bg-gray-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors duration-300"
                   >
                     Login
                   </motion.button>
@@ -227,7 +228,16 @@ export default function Login() {
 
                 <AnimatePresence>{StatusBox()}</AnimatePresence>
 
-                <div className="flex justify-between mt-6 text-sm text-gray-600 dark:text-gray-400">
+                {/* Subtle loading overlay shown briefly after successful login */}
+                {status === "success" && (
+                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-transparent">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-8 h-8 border-4 border-gray-200 border-t-indigo-600 rounded-full animate-spin" aria-hidden="true" />
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex justify-between mt-6 text-sm text-gray-800 dark:text-gray-400">
                   <button onClick={() => setStep("forgot")} className="hover:underline">
                     Forgot Password?
                   </button>
@@ -270,7 +280,7 @@ export default function Login() {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.97 }}
                     type="submit"
-                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors duration-300"
+                    className="w-full py-2.5 bg-black hover:bg-gray-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors duration-300"
                   >
                     Send Code
                   </motion.button>
@@ -278,7 +288,7 @@ export default function Login() {
 
                 <AnimatePresence>{StatusBox()}</AnimatePresence>
 
-                <div className="flex justify-between mt-6 text-sm text-gray-600 dark:text-gray-400">
+                  <div className="flex justify-between mt-6 text-sm text-gray-800 dark:text-gray-400">
                   <button onClick={() => setStep("login")} className="hover:underline">
                     Back to Login
                   </button>
@@ -349,7 +359,7 @@ export default function Login() {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.97 }}
                     type="submit"
-                    className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors duration-300"
+                    className="w-full py-2.5 bg-black hover:bg-gray-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors duration-300"
                   >
                     Change Password
                   </motion.button>

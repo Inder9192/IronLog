@@ -4,21 +4,28 @@ import {
   InitiateAuthCommand,
   ConfirmSignUpCommand,
   ResendConfirmationCodeCommand,
-} from "@aws-sdk/client-cognito-identity-provider";
-import {
   ForgotPasswordCommand,
   ConfirmForgotPasswordCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 import dotenv from "dotenv";
-dotenv.config();
+import path from "path";
+import { fileURLToPath } from "url";
 
-console.log("COGNITO_REGION:", process.env.COGNITO_REGION);
+// Load the `.env` file located in `amplify/backend/.env` so process.env has
+// the Cognito settings regardless of the current working directory.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, "../.env") });
+
+// Prefer explicit COGNITO_REGION, then AWS_REGION, otherwise default to ap-south-1
+const region = process.env.COGNITO_REGION || process.env.AWS_REGION || "ap-south-1";
+if (!process.env.COGNITO_REGION) {
+  console.warn("COGNITO_REGION not set; using fallback region:", region);
+}
+console.log("COGNITO_REGION:", region);
 console.log("COGNITO_USER_POOL_ID:", process.env.COGNITO_USER_POOL_ID);
 console.log("COGNITO_CLIENT_ID:", process.env.COGNITO_CLIENT_ID);
 
-const client = new CognitoIdentityProviderClient({
-  region: process.env.COGNITO_REGION,
-});
+const client = new CognitoIdentityProviderClient({ region });
 
 export const forgotPassword = async (req, res) => {
   const { username } = req.body;

@@ -5,3 +5,65 @@
 html, body {
   @apply bg-gray-50 text-black dark:bg-gray-900 dark:text-white transition-colors duration-300;
 }
+
+/* Theme-aware scrollbar styles (WebKit + Firefox) */
+/* Light theme */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f8fafc; /* gray-50 */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1; /* gray-300 */
+  border-radius: 9999px;
+  border: 3px solid #f8fafc; /* create padding effect */
+}
+
+/* Dark theme */
+.dark ::-webkit-scrollbar-track {
+  background: #0b1220; /* near-black track */
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #374151; /* gray-700 */
+  border-radius: 9999px;
+  border: 3px solid #0b1220;
+}
+
+/* Firefox: use scrollbar-color on root for both themes */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc; /* thumb track (light)	*/
+}
+.dark html {
+  scrollbar-color: #374151 #0b1220; /* thumb track (dark) */
+}
+
+/* Remove default number input spinners (Chrome, Edge, Safari) and normalize Firefox */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* Prevent the I-beam (text) cursor from appearing across the whole UI
+   while preserving it for form controls and editable regions. This makes
+   the pointer default (arrow) on non-interactive text areas so the page
+   doesn't look like an editor. */
+html, body, #root {
+  cursor: default;
+}
+
+input, textarea, select, button, [contenteditable="true"] {
+  /* allow text cursor / expected cursors on interactive controls */
+  cursor: auto;
+}

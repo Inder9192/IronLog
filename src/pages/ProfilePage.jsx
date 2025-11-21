@@ -79,7 +79,7 @@ export default function ProfilePage() {
           {!editMode && (
             <button
               onClick={handleEdit}
-              className="px-4 py-2 bg-black text-white rounded hover:bg-gray-800"
+              className="px-4 py-2 bg-black text-white rounded hover:bg-gray-800 dark:bg-indigo-600 dark:hover:bg-indigo-700"
             >
               Edit
             </button>
@@ -89,47 +89,47 @@ export default function ProfilePage() {
         {editMode ? (
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block text-sm text-gray-600 mb-1">Full name</label>
+              <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">Full name</label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 border rounded"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-600 mb-1">Weight (kg)</label>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">Weight (kg)</label>
                 <input
                   value={weight}
                   onChange={(e) => setWeight(e.target.value)}
-                  className="w-full px-3 py-2 border rounded"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1">Height (cm)</label>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">Height (cm)</label>
                 <input
                   value={height}
                   onChange={(e) => setHeight(e.target.value)}
-                  className="w-full px-3 py-2 border rounded"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-600 mb-1">Age</label>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">Age</label>
                 <input
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
-                  className="w-full px-3 py-2 border rounded"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1">Gender</label>
+                <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">Gender</label>
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="w-full px-3 py-2 border rounded"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value="">Select</option>
                   <option value="male">Male</option>
@@ -139,24 +139,24 @@ export default function ProfilePage() {
               </div>
             </div>
             <div>
-              <label className="block text-sm text-gray-600 mb-1">Goal</label>
+              <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">Goal</label>
               <input
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}
-                className="w-full px-3 py-2 border rounded"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div className="flex justify-between">
               <button
                 type="button"
                 onClick={handleCancel}
-                className="px-4 py-2 border rounded hover:bg-gray-100"
+                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-black text-white rounded hover:bg-gray-800"
+                className="px-4 py-2 bg-black text-white rounded hover:bg-gray-800 dark:bg-indigo-600 dark:hover:bg-indigo-700"
               >
                 Save
               </button>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../components/PageHeader";
 import { useAuth } from "../context/AuthContext";
@@ -25,6 +25,7 @@ export default function WorkoutLog() {
   const [exercises, setExercises] = useState([]);
   const [templateQuery, setTemplateQuery] = useState("");
   const [templateOpen, setTemplateOpen] = useState(false);
+  const templateRef = useRef(null);
   const [exerciseName, setExerciseName] = useState("");
   const [exerciseOpen, setExerciseOpen] = useState(false);
   const [sets, setSets] = useState("");
@@ -64,6 +65,34 @@ export default function WorkoutLog() {
     setTemplateOpen(false);
     setTemplateQuery("");
   };
+
+  const clearTemplate = () => {
+    setName("");
+    setExercises([]);
+    setTemplateOpen(false);
+    setTemplateQuery("");
+  };
+
+  // Close template dropdown when clicking outside or pressing Escape
+  useEffect(() => {
+    function onDocClick(e) {
+      if (!templateRef.current) return;
+      if (!templateRef.current.contains(e.target)) {
+        setTemplateOpen(false);
+      }
+    }
+
+    function onKey(e) {
+      if (e.key === "Escape") setTemplateOpen(false);
+    }
+
+    document.addEventListener("click", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   const addExercise = () => {
     if (!exerciseName || typeof exerciseName !== "string" || exerciseName.trim() === "") {
@@ -226,7 +255,7 @@ export default function WorkoutLog() {
               <label className="block text-sm text-gray-600 dark:text-gray-300 mb-1">
                 Choose a template
               </label>
-              <div className="relative">
+              <div className="relative" ref={templateRef}>
                 <input
                   value={templateQuery}
                   onFocus={() => setTemplateOpen(true)}
@@ -235,16 +264,39 @@ export default function WorkoutLog() {
                   className="w-full px-3 py-2 border rounded bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100 transition"
                 />
                 {templateOpen && (
-                  <div className="absolute z-20 left-0 right-0 mt-1 bg-white dark:bg-gray-700 border dark:border-gray-600 rounded shadow max-h-40 overflow-auto">
-                    {templateMatches.map((t, i) => (
+                  <div className="absolute z-20 left-0 right-0 mt-1 bg-white dark:bg-gray-700 border dark:border-gray-600 rounded shadow max-h-48 overflow-auto">
+                    <div className="flex items-center justify-between px-2 py-1 border-b dark:border-gray-600">
                       <button
-                        key={i}
-                        onClick={() => applyTemplate(t)}
-                        className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                        type="button"
+                        onClick={clearTemplate}
+                        className="text-sm text-gray-600 dark:text-gray-300 hover:underline"
                       >
-                        {t.name}
+                        No template
                       </button>
-                    ))}
+                      <button
+                        type="button"
+                        onClick={() => setTemplateOpen(false)}
+                        aria-label="Close"
+                        className="text-sm text-gray-600 dark:text-gray-300 hover:underline"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div>
+                      {templateMatches.length === 0 ? (
+                        <div className="px-3 py-2 text-sm text-gray-500">No templates found</div>
+                      ) : (
+                        templateMatches.map((t, i) => (
+                          <button
+                            key={i}
+                            onClick={() => applyTemplate(t)}
+                            className="w-full text-left px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 transition"
+                          >
+                            {t.name}
+                          </button>
+                        ))
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
